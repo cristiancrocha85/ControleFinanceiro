@@ -8,10 +8,13 @@
 #define AppExe "ControleFinanceiro.exe"
 ;  Compila o programa (versao Oficial, com o .NET embutido) antes de montar o instalador.
 ;  Assim basta abrir este arquivo no Inno Setup e clicar em Compile (F9).
+#ifndef JaPublicado
+;  (No GitHub, o workflow compila antes e chama o ISCC com /DJaPublicado.)
 #define Comando '/c if exist publicar rmdir /s /q publicar & dotnet publish "..\ControleFinanceiro.csproj" -c Oficial -r win-x64 --self-contained true -o publicar'
 #define Resultado Exec(GetEnv("ComSpec"), Comando, SourcePath, 1, SW_SHOWNORMAL)
 #if Resultado != 0
   #error Falhou ao compilar o programa (dotnet publish). Confira se o projeto compila no Visual Studio na configuracao Oficial.
+#endif
 #endif
 
 ; A versao vem do proprio .exe (campo <Version> do .csproj)

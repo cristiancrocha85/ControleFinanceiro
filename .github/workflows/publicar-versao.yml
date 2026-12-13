@@ -54,8 +54,10 @@ jobs:
         if: steps.versao.outputs.gerar == 'true'
         shell: pwsh
         run: |
+          dotnet publish "ControleFinanceiro.csproj" -c Oficial -r win-x64 --self-contained true -o "Instalador\publicar"
+          if ($LASTEXITCODE -ne 0) { throw "Falhou ao compilar o programa (dotnet publish)." }
           $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
-          & $iscc.FullName "Instalador\ControleFinanceiro.iss"
+          & $iscc.FullName /DJaPublicado "Instalador\ControleFinanceiro.iss"
           if ($LASTEXITCODE -ne 0) { throw "O Inno Setup não conseguiu gerar o instalador." }
           Get-ChildItem Instalador\Saida
 
