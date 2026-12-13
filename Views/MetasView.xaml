@@ -1,0 +1,244 @@
+<UserControl x:Class="ControleFinanceiro.Views.MetasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:ControleFinanceiro.Infra"
+             x:Name="Raiz">
+    <StackPanel>
+        <!-- ============ Indicadores ============ -->
+        <UniformGrid Columns="3" Margin="-8,0,-8,0">
+            <Border Style="{StaticResource Cartao}" Margin="8,0" Padding="18">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Descricao}" FontWeight="Medium" Text="Guardado nas metas"/>
+                    <TextBlock Style="{StaticResource ValorGrande}" Margin="0,8,0,8" Text="{Binding TotalGuardado}"/>
+                    <TextBlock Style="{StaticResource Descricao}" Text="{Binding TotalAlvo}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Cartao}" Margin="8,0" Padding="18">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Descricao}" FontWeight="Medium" Text="Guardar por mês"/>
+                    <TextBlock Style="{StaticResource ValorGrande}" Margin="0,8,0,8" Text="{Binding PorMes}"/>
+                    <TextBlock Style="{StaticResource Descricao}" Text="para cumprir todas no prazo"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Cartao}" Margin="8,0" Padding="18">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Descricao}" FontWeight="Medium" Text="{Binding GuardadoMesTitulo}"/>
+                    <TextBlock Style="{StaticResource ValorGrande}" Margin="0,8,0,8" Text="{Binding GuardadoMes}"/>
+                    <TextBlock Style="{StaticResource TextoTom}" Tag="{Binding TomGuardadoMes}" FontSize="13" Text="{Binding GuardadoMesDetalhe}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="370"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ============ Cartões das metas ============ -->
+            <StackPanel>
+                <Border Style="{StaticResource Cartao}" Padding="26" Visibility="{Binding SemMetas, Converter={StaticResource BoolVis}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource TituloCartao}" FontSize="17" Text="Nenhuma meta ainda"/>
+                        <TextBlock Style="{StaticResource Descricao}" Margin="0,6,0,0" TextWrapping="Wrap" LineHeight="20"
+                                   Text="Crie uma meta ao lado: reserva de emergência, viagem, troca do carro... O programa calcula quanto guardar por mês para chegar no prazo. Se o dinheiro fica numa caixinha ou aplicação cadastrada em Investimentos, ligue a meta a ela e o saldo é acompanhado sozinho."/>
+                    </StackPanel>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Metas}" Margin="-8,0,-8,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Cartao}" Margin="8,0,8,16" Padding="20">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Border Width="40" Height="40" CornerRadius="12" Margin="0,0,12,0">
+                                            <Border.Background>
+                                                <SolidColorBrush Color="{Binding Cor}" Opacity="0.16"/>
+                                            </Border.Background>
+                                            <infra:Icone Dados="{StaticResource IcBandeira}" Width="20" Height="20"
+                                                         Foreground="{Binding Cor, Converter={StaticResource CorPincel}}"/>
+                                        </Border>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource EtiquetaTom}" Tag="{Binding Tom}" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Status}"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Nome}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Text="{Binding Onde}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <DockPanel Margin="0,14,0,8">
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Descricao}" FontSize="13" VerticalAlignment="Bottom"
+                                                   Text="{Binding AlvoTexto}"/>
+                                        <TextBlock Text="{Binding Guardado}" FontSize="22" FontWeight="Bold"/>
+                                    </DockPanel>
+                                    <infra:BarraProgresso Style="{StaticResource Barra}" Height="10" Percentual="{Binding Percentual, Mode=OneWay}"
+                                                          Preenchimento="{Binding Cor, Converter={StaticResource CorPincel}}"/>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Descricao}" FontSize="13" Text="{Binding Mensal}"/>
+                                        <TextBlock Style="{StaticResource Descricao}" FontSize="13" Text="{Binding Rodape}"/>
+                                    </DockPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                        <Button Style="{StaticResource BotaoSecundario}" Height="34" FontSize="13" Margin="0,0,8,0" Content="Guardar dinheiro"
+                                                Command="{Binding DataContext.GuardarCommand, ElementName=Raiz}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource BotaoSecundario}" Height="34" FontSize="13" Content="Editar"
+                                                Command="{Binding DataContext.EditarCommand, ElementName=Raiz}" CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- ============ Formulário: nova / editar ============ -->
+            <Border Grid.Column="2" Style="{StaticResource Cartao}" VerticalAlignment="Top"
+                    Visibility="{Binding ModoFormulario, Converter={StaticResource BoolVis}}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,14">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoLink}" Content="+ Nova" Command="{Binding NovaCommand}"
+                                Visibility="{Binding Editando, Converter={StaticResource BoolVis}}"/>
+                        <TextBlock Style="{StaticResource TituloCartao}" FontSize="17" Text="{Binding TituloForm}"/>
+                    </DockPanel>
+
+                    <TextBlock Style="{StaticResource Rotulo}" Text="Nome"/>
+                    <TextBox Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nome da meta"/>
+
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Rotulo}" Text="Quanto quero juntar"/>
+                            <TextBox Style="{StaticResource CampoValor}" Text="{Binding Alvo, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Quanto quero juntar"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Rotulo}" Text="Até quando (mês/ano)"/>
+                            <TextBox Text="{Binding Prazo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Prazo, mês e ano"
+                                     ToolTip="Exemplo: 12/2027. Deixe vazio se não tiver prazo."/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Rotulo}" Text="Onde o dinheiro fica" Margin="0,12,0,6"/>
+                    <ComboBox ItemsSource="{Binding Ondes}" SelectedItem="{Binding Onde}" DisplayMemberPath="Texto"
+                              AutomationProperties.Name="Onde o dinheiro fica"/>
+                    <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Text="Ligada a uma caixinha ou aplicação de Investimentos, a meta mostra o saldo dela sozinha. &quot;Registrar à mão&quot; = você informa cada valor guardado."/>
+
+                    <Border Margin="0,14,0,0" Padding="14,10" CornerRadius="10" Background="{DynamicResource DestaqueFundo}"
+                            Visibility="{Binding Dica, Converter={StaticResource NuloVis}}">
+                        <TextBlock Text="{Binding Dica}" FontSize="13" TextWrapping="Wrap" LineHeight="19"/>
+                    </Border>
+
+                    <DockPanel Margin="0,18,0,0" LastChildFill="False">
+                        <Button DockPanel.Dock="Left" Style="{StaticResource BotaoPerigo}" Command="{Binding ExcluirCommand}"
+                                Visibility="{Binding Editando, Converter={StaticResource BoolVis}}" ToolTip="Excluir meta"
+                                AutomationProperties.Name="Excluir meta">
+                            <infra:Icone Dados="{StaticResource IcLixeira}" Width="16" Height="16"/>
+                        </Button>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoPrimario}" Command="{Binding SalvarCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <infra:Icone Dados="{StaticResource IcCheck}" Width="16" Height="16" Margin="0,0,8,0"/>
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Criar meta"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Editando}" Value="True">
+                                                    <Setter Property="Text" Value="Salvar"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Button>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoSecundario}" Content="Limpar" Margin="0,0,10,0"
+                                Command="{Binding NovaCommand}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Guardar dinheiro ============ -->
+            <Border Grid.Column="2" Style="{StaticResource Cartao}" VerticalAlignment="Top"
+                    Visibility="{Binding ModoGuardar, Converter={StaticResource BoolVis}}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,4">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoIcone}" Command="{Binding NovaCommand}" ToolTip="Fechar"
+                                AutomationProperties.Name="Fechar">
+                            <infra:Icone Dados="{StaticResource IcFechar}" Width="16" Height="16"/>
+                        </Button>
+                        <TextBlock Style="{StaticResource TituloCartao}" FontSize="17" Text="Guardar dinheiro" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Descricao}" Text="{Binding MetaGuardar.Nome}"/>
+                    <TextBlock Margin="0,10,0,0" FontSize="14">
+                        <Run Text="Guardado até agora:" Foreground="{DynamicResource TextoSuave}"/>
+                        <Run Text="{Binding MetaGuardar.Guardado, Mode=OneWay}" FontWeight="Bold"/>
+                        <Run Text="{Binding MetaGuardar.AlvoTexto, Mode=OneWay}" Foreground="{DynamicResource TextoSuave}"/>
+                    </TextBlock>
+
+                    <!-- Meta ligada a investimento: o saldo vem de lá -->
+                    <StackPanel Visibility="{Binding GuardarLigada, Converter={StaticResource BoolVis}}">
+                        <Border Margin="0,14,0,0" Padding="14,10" CornerRadius="10" Background="{DynamicResource DestaqueFundo}">
+                            <TextBlock FontSize="13" TextWrapping="Wrap" LineHeight="19">
+                                <Run Text="Esta meta acompanha o saldo de"/>
+                                <Run Text="{Binding MetaGuardar.Onde, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=". Para guardar dinheiro, faça um aporte nesse investimento (Investimentos › Renda fixa) e a meta se atualiza sozinha."/>
+                            </TextBlock>
+                        </Border>
+                        <Button Style="{StaticResource BotaoPrimario}" HorizontalAlignment="Right" Margin="0,18,0,0" Content="Ir para Investimentos"
+                                Command="{Binding IrInvestimentosCommand}"/>
+                    </StackPanel>
+
+                    <!-- Meta registrada à mão -->
+                    <StackPanel Visibility="{Binding GuardarManual, Converter={StaticResource BoolVis}}">
+                        <ListBox Style="{StaticResource Segmentado}" Margin="0,14,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Movimentos}"
+                                 SelectedItem="{Binding Movimento}" AutomationProperties.Name="Guardar ou retirar">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                        </ListBox>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Valor"/>
+                                <TextBox Style="{StaticResource CampoValor}" Text="{Binding ValorGuardar, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Valor"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource Rotulo}" Text="Data"/>
+                                <DatePicker SelectedDate="{Binding DataGuardar}" AutomationProperties.Name="Data"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="Isto só registra o valor na meta. Não muda o saldo das suas contas."/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Cancelar" Margin="0,0,10,0" Command="{Binding NovaCommand}"/>
+                            <Button Style="{StaticResource BotaoPrimario}" Command="{Binding ConfirmarGuardarCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <infra:Icone Dados="{StaticResource IcCheck}" Width="16" Height="16" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Confirmar"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

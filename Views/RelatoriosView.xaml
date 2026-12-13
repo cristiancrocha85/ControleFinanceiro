@@ -1,0 +1,182 @@
+<UserControl x:Class="ControleFinanceiro.Views.RelatoriosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:ControleFinanceiro.Infra"
+             x:Name="Raiz">
+    <UserControl.Resources>
+        <!-- Larguras fixas para cabeçalho e linhas ficarem alinhados -->
+        <GridLength x:Key="LarguraNome">190</GridLength>
+        <GridLength x:Key="LarguraMes">78</GridLength>
+        <GridLength x:Key="LarguraTotal">120</GridLength>
+        <GridLength x:Key="LarguraVs">84</GridLength>
+
+        <!-- Uma célula de mês: clicável quando tem valor; fundo vermelho/verde no mês de maior valor -->
+        <DataTemplate x:Key="CelulaMes">
+            <Button x:Name="Botao" Command="{Binding DataContext.AbrirCelulaCommand, ElementName=Raiz}" CommandParameter="{Binding}"
+                    Cursor="Hand" Focusable="False" ToolTip="Ver os lançamentos deste mês" Width="78">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fundo" Background="Transparent" CornerRadius="6" Padding="6,8" Margin="1,0">
+                            <TextBlock x:Name="Txt" Text="{Binding Texto}" HorizontalAlignment="Right" FontSize="13"
+                                       Foreground="{DynamicResource Texto}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Fundo}" Value="neg">
+                                <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource NegativoFundo}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Fundo}" Value="pos">
+                                <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource PositivoFundo}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tom}" Value="neg">
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource Negativo}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tom}" Value="pos">
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource Positivo}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Texto}" Value="—">
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TextoSuave}"/>
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Clicavel}" Value="True"/>
+                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource LinhaHover}"/>
+                                <Setter TargetName="Txt" Property="TextDecorations" Value="Underline"/>
+                            </MultiDataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Clicavel}" Value="False">
+                    <Setter TargetName="Botao" Property="Cursor" Value="Arrow"/>
+                    <Setter TargetName="Botao" Property="ToolTip" Value="{x:Null}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- ============ Filtros ============ -->
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <ComboBox ItemsSource="{Binding Anos}" SelectedItem="{Binding Ano}" Width="110" AutomationProperties.Name="Ano"/>
+                <Button Style="{StaticResource BotaoSecundario}" Margin="10,0,0,0" Command="{Binding PdfCommand}"
+                        ToolTip="Abre o relatório em PDF. De lá você salva, imprime ou só confere.">
+                    <StackPanel Orientation="Horizontal">
+                        <infra:Icone Dados="{StaticResource IcBaixar}" Width="16" Height="16" Margin="0,0,8,0"/>
+                        <TextBlock Text="Abrir em PDF"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <ListBox Style="{StaticResource Segmentado}" HorizontalAlignment="Left" ItemsSource="{Binding Modos}" SelectedItem="{Binding Modo}"
+                     AutomationProperties.Name="Tipo de relatório"/>
+        </DockPanel>
+
+        <!-- ============ Indicadores ============ -->
+        <ItemsControl ItemsSource="{Binding Indicadores}" Margin="-8,16,-8,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Cartao}" Margin="8,0" Padding="18">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Descricao}" FontWeight="Medium" Text="{Binding Titulo}"/>
+                            <TextBlock Style="{StaticResource ValorGrande}" Margin="0,8,0,8" Text="{Binding Valor}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Style="{StaticResource TextoTom}" Tag="{Binding Tom}" FontSize="13" Text="{Binding Detalhe}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- ============ Tabela categoria × mês ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="0" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Descricao}" Margin="20" FontSize="14" Visibility="{Binding SemDados, Converter={StaticResource BoolVis}}"
+                           Text="Nenhum lançamento efetivado neste ano."/>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              Visibility="{Binding SemDados, Converter={StaticResource BoolVis}, ConverterParameter=inverter}">
+                    <StackPanel Margin="8,0,8,8">
+                        <!-- Cabeçalho -->
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource LarguraNome}"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="{StaticResource LarguraTotal}"/>
+                                <ColumnDefinition Width="{StaticResource LarguraVs}"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource CabecalhoTabela}" Text="Categoria" Margin="12,12,0,12"/>
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Meses}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Style="{StaticResource CabecalhoTabela}" Text="{Binding}" Width="78" TextAlignment="Right"
+                                                   Padding="0,12,8,12"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Grid.Column="2" Style="{StaticResource CabecalhoTabela}" Text="{Binding ColunaTotal}" TextAlignment="Right"
+                                       Margin="0,12,8,12"/>
+                            <TextBlock Grid.Column="3" Style="{StaticResource CabecalhoTabela}" Text="{Binding ColunaVs}" TextAlignment="Right"
+                                       Margin="0,12,12,12"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Borda}"/>
+
+                        <!-- Linhas -->
+                        <ItemsControl ItemsSource="{Binding Linhas}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Fundo" BorderBrush="{DynamicResource Borda}" BorderThickness="0,0,0,1" Padding="0,2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="{StaticResource LarguraNome}"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="{StaticResource LarguraTotal}"/>
+                                                <ColumnDefinition Width="{StaticResource LarguraVs}"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                <Border Width="10" Height="10" CornerRadius="3" Margin="0,0,8,0"
+                                                        Background="{Binding Cor, Converter={StaticResource CorPincel}}"
+                                                        Visibility="{Binding TemCor, Converter={StaticResource BoolVis}}"/>
+                                                <TextBlock x:Name="Nome" Text="{Binding Nome}" FontSize="14" FontWeight="Medium" TextTrimming="CharacterEllipsis"
+                                                           MaxWidth="160"/>
+                                            </StackPanel>
+                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Celulas}" ItemTemplate="{StaticResource CelulaMes}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                            <TextBlock Grid.Column="2" Style="{StaticResource TextoTom}" Tag="{Binding TomTotal}" Text="{Binding Total}"
+                                                       FontWeight="Bold" FontSize="14" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Grid.Column="3" Style="{StaticResource TextoTom}" Tag="{Binding TomVs}" Text="{Binding Vs}"
+                                                       FontWeight="SemiBold" FontSize="13" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding EhTotal}" Value="True">
+                                            <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource Superficie2}"/>
+                                            <Setter TargetName="Nome" Property="FontWeight" Value="Bold"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="2,10,0,0" TextWrapping="Wrap" Text="{Binding Nota}"/>
+    </StackPanel>
+</UserControl>

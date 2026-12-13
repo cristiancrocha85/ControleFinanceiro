@@ -1,0 +1,174 @@
+<UserControl x:Class="ControleFinanceiro.Views.PlanejamentoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:ControleFinanceiro.Infra">
+    <StackPanel>
+        <!-- ============ Receita prevista do ano ============ -->
+        <Border Style="{StaticResource Cartao}">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Descricao}" FontSize="13" VerticalAlignment="Center" Text="{Binding PrevistoAno}"/>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource TituloCartao}" Text="{Binding TituloAno}"/>
+                        <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,0" Text="Clique em um mês para definir quanto você espera receber"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <ItemsControl ItemsSource="{Binding MesesAno}" Margin="-5,14,-5,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="6"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Margin="5" Cursor="Hand" CommandParameter="{Binding}"
+                                    Command="{Binding DataContext.EditarMesCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Style="{StaticResource BordaTom}" Tag="{Binding TomCartao}" Padding="12">
+                                            <ContentPresenter/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Nome}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextoSuave}"/>
+                                    <TextBlock Text="{Binding Previsto}" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,4" Foreground="{DynamicResource Texto}"/>
+                                    <TextBlock Text="{Binding Realizado}" FontSize="12" Style="{StaticResource TextoTom}" Tag="{Binding TomRealizado}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Style="{StaticResource Caixa}" Margin="0,12,0,0" Padding="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Rotulo}" Text="{Binding MesEditandoNome}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox infra:CampoDinheiro.Ativo="True" Text="{Binding ValorPrevisto, UpdateSourceTrigger=PropertyChanged}" Width="180" FontWeight="SemiBold"
+                                         AutomationProperties.Name="Receita prevista"/>
+                                <CheckBox IsChecked="{Binding RepetirAteDezembro}" Content="Usar o mesmo valor até dezembro"
+                                          VerticalAlignment="Center" Margin="16,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Remover previsão" Margin="0,0,10,0" Command="{Binding RemoverPrevistaCommand}"/>
+                            <Button Style="{StaticResource BotaoPrimario}" Content="Salvar" Command="{Binding SalvarPrevistaCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.4*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ============ Orçamento ============ -->
+            <Border Style="{StaticResource Cartao}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource TituloCartao}" Text="{Binding TituloOrcamento}"/>
+                    <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,8" Text="Defina um limite mensal por categoria e acompanhe quanto já foi gasto (pago ou não)."/>
+
+                    <ItemsControl ItemsSource="{Binding Orcamento}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Cursor="Hand" CommandParameter="{Binding}" ToolTip="Clique para alterar o limite"
+                                        Command="{Binding DataContext.EditarLimiteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent" BorderBrush="{DynamicResource Borda}" BorderThickness="0,0,0,1" Padding="0,10">
+                                                <ContentPresenter/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,7">
+                                            <TextBlock DockPanel.Dock="Right" FontSize="13.5" Foreground="{DynamicResource TextoSuave}">
+                                                <Run Text="{Binding Gasto, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource Texto}"/>
+                                                <Run Text="{Binding Limite, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Resta, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource Texto}"/>
+                                        </DockPanel>
+                                        <infra:BarraProgresso Style="{StaticResource BarraTom}" Tag="{Binding Tom}" Percentual="{Binding Percentual, Mode=OneWay}"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Style="{StaticResource Caixa}" Margin="0,14,0,0" Padding="14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Rotulo}" Text="Definir limite mensal"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding CategoriasDespesa}" SelectedItem="{Binding CategoriaLimite}" DisplayMemberPath="Nome"
+                                          AutomationProperties.Name="Categoria"/>
+                                <TextBox Grid.Column="2" infra:CampoDinheiro.Ativo="True" Text="{Binding ValorLimite, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Limite mensal"/>
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="10,0,0,0">
+                                    <Button Style="{StaticResource BotaoIcone}" Command="{Binding RemoverLimiteCommand}" ToolTip="Remover limite"
+                                            AutomationProperties.Name="Remover limite" Margin="0,0,10,0">
+                                        <infra:Icone Dados="{StaticResource IcLixeira}" Width="16" Height="16"/>
+                                    </Button>
+                                    <Button Style="{StaticResource BotaoPrimario}" Content="Salvar" Command="{Binding SalvarLimiteCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Projeção ============ -->
+            <Border Grid.Column="2" Style="{StaticResource Cartao}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource TituloCartao}" Text="{Binding TituloProjecao}"/>
+                    <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,12" Text="Saldo de hoje + o que ainda vai entrar − o que ainda vai sair"/>
+                    <ItemsControl ItemsSource="{Binding Projecao}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Caixa}" Padding="12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Fim}" FontWeight="Bold" Style="{StaticResource TextoTom}" Tag="{Binding Tom}"/>
+                                            <TextBlock Text="{Binding Nome}" FontWeight="SemiBold"/>
+                                        </DockPanel>
+                                        <Grid Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Atual}" FontSize="12.5" Foreground="{DynamicResource TextoSuave}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Receber}" FontSize="12.5" Foreground="{DynamicResource Positivo}" HorizontalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Pagar}" FontSize="12.5" Foreground="{DynamicResource Negativo}" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="0,0,0,8" Text="{Binding ProjecaoNota}"
+                               Visibility="{Binding ProjecaoNota, Converter={StaticResource NuloVis}}"/>
+                    <DockPanel Margin="0,4,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ProjecaoTotal}" FontWeight="Bold" FontSize="16"/>
+                        <TextBlock Text="Total previsto" FontWeight="SemiBold" FontSize="15"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

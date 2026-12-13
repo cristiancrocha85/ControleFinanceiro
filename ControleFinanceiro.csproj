@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Controle Financeiro 2.0 — WPF (.NET 8) + SQLite (System.Data.SQLite)
+
+    Duas configurações de compilação (escolha no Visual Studio, ao lado do botão Iniciar):
+      • Teste   → gera ControleFinanceiro.Teste.exe, usa financeiro_teste.db e mostra a faixa laranja.
+      • Oficial → gera ControleFinanceiro.exe, usa financeiro.db (seus dados reais).
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>ControleFinanceiro</RootNamespace>
+    <Version>2.4.0</Version>
+    <Company>Controle Financeiro</Company>
+    <Product>Controle Financeiro</Product>
+    <Configurations>Teste;Oficial</Configurations>
+    <Platforms>AnyCPU</Platforms>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Teste'">
+    <AssemblyName>ControleFinanceiro.Teste</AssemblyName>
+    <DefineConstants>$(DefineConstants);TESTE;DEBUG;TRACE</DefineConstants>
+    <Optimize>false</Optimize>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Oficial'">
+    <AssemblyName>ControleFinanceiro</AssemblyName>
+    <DefineConstants>$(DefineConstants);OFICIAL;TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- Pastas que nao fazem parte do codigo: o instalador e a pasta antiga do projeto (pode apagar) -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Instalador\**;ControleFinanceiro.Wpf\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+    <!-- Gera o PDF do relatório anual (licença Community: gratuita para uso pessoal) -->
+    <PackageReference Include="QuestPDF" Version="2025.7.4" />
+  </ItemGroup>
+
+  <!-- Ícone do programa: o .exe usa o ApplicationIcon; as janelas (barra de tarefas) usam o Resource -->
+  <PropertyGroup Condition="Exists('Recursos\financeiro.ico')">
+    <ApplicationIcon>Recursos\financeiro.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('Recursos\financeiro.ico')">
+    <Resource Include="Recursos\financeiro.ico" />
+  </ItemGroup>
+  <!-- Logo usado no PDF do relatório -->
+  <ItemGroup>
+    <Resource Include="Recursos\logo.png" />
+  </ItemGroup>
+
+</Project>

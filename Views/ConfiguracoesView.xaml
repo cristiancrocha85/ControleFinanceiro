@@ -1,0 +1,404 @@
+<UserControl x:Class="ControleFinanceiro.Views.ConfiguracoesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:ControleFinanceiro.Infra">
+    <UserControl.Resources>
+        <!-- Linha de configuração: ícone, título/explicação à esquerda e botões à direita -->
+        <Style x:Key="LinhaConfig" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource Borda}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,14"/>
+        </Style>
+        <Style x:Key="IconeConfig" TargetType="Border">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="0,0,14,0"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Background" Value="{DynamicResource Superficie2}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Borda}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextoSuave}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="1100" HorizontalAlignment="Left">
+
+        <!-- ============ Aparência ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="Aparência"/>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,14" Text="A escolha fica salva e vale para as próximas vezes que você abrir o programa."/>
+                <ItemsControl ItemsSource="{Binding Temas}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Margin="0,0,12,0" Cursor="Hand" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Texto}"
+                                    Command="{Binding DataContext.EscolherTemaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Moldura" Padding="12" CornerRadius="12" BorderThickness="2"
+                                                Background="{DynamicResource Superficie2}" BorderBrush="{DynamicResource Borda}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Selecionada}" Value="True">
+                                                <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Destaque}"/>
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel>
+                                    <Border Height="84" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource Borda}"
+                                            Background="{Binding Fundo, Converter={StaticResource CorPincel}}" ClipToBounds="True">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="0.3*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border CornerRadius="7,0,0,7" Background="{Binding Lateral, Converter={StaticResource CorPincel}}"/>
+                                            <StackPanel Grid.Column="1" Margin="10">
+                                                <Border Height="8" Width="70" HorizontalAlignment="Left" CornerRadius="4"
+                                                        Background="{Binding Linha, Converter={StaticResource CorPincel}}"/>
+                                                <UniformGrid Columns="2" Margin="0,8,0,0">
+                                                    <Border Height="30" CornerRadius="5" Margin="0,0,6,0" Background="{Binding Cartao, Converter={StaticResource CorPincel}}"/>
+                                                    <Border Height="30" CornerRadius="5" Background="{Binding Cartao, Converter={StaticResource CorPincel}}"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <DockPanel Margin="0,10,0,0">
+                                        <infra:Icone DockPanel.Dock="Right" Dados="{StaticResource IcCheck}" Foreground="{DynamicResource Destaque}"
+                                                     Visibility="{Binding Selecionada, Converter={StaticResource BoolVis}}"/>
+                                        <TextBlock Text="{Binding Texto}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource Texto}"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ Ambiente ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="{Binding TituloAmbiente}"/>
+                <!-- Teste x Oficial: só aparece no programa de teste -->
+                <UniformGrid Columns="2" Margin="0,12,0,6" Visibility="{Binding EhTeste, Converter={StaticResource BoolVis}}">
+                    <Border CornerRadius="12" Padding="14" Margin="0,0,6,0" BorderThickness="2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{DynamicResource Borda}"/>
+                                <Setter Property="Background" Value="{DynamicResource Superficie2}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EhTeste}" Value="True">
+                                        <Setter Property="BorderBrush" Value="#F5B33F"/>
+                                        <Setter Property="Background" Value="{DynamicResource AvisoFundo}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock FontWeight="Bold" FontSize="14" Text="Teste"/>
+                            <TextBlock Style="{StaticResource Descricao}" Margin="0,6,0,0"
+                                       Text="Executável ControleFinanceiro.Teste.exe, base financeiro_teste.db. Faixa laranja no topo. Use para experimentar à vontade."/>
+                        </StackPanel>
+                    </Border>
+                    <Border CornerRadius="12" Padding="14" Margin="6,0,0,0" BorderThickness="2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{DynamicResource Borda}"/>
+                                <Setter Property="Background" Value="{DynamicResource Superficie2}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EhTeste}" Value="False">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Positivo}"/>
+                                        <Setter Property="Background" Value="{DynamicResource PositivoFundo}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock FontWeight="Bold" FontSize="14" Text="Oficial"/>
+                            <TextBlock Style="{StaticResource Descricao}" Margin="0,6,0,0"
+                                       Text="Executável ControleFinanceiro.exe, base financeiro.db com seus dados reais. Sem faixa nem selo."/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Border Style="{StaticResource LinhaConfig}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoSecundario}" Content="Abrir pasta" Command="{Binding AbrirPastaDadosCommand}"/>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcBanco}"/></Border>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="Arquivo do banco de dados"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="{Binding CaminhoBanco}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <StackPanel Visibility="{Binding EhTeste, Converter={StaticResource BoolVis}}">
+                    <Border Style="{StaticResource LinhaConfig}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotaoSecundario}" Content="Copiar para o teste" Command="{Binding CopiarOficialCommand}"/>
+                            <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcTroca}"/></Border>
+                            <StackPanel Margin="0,0,14,0">
+                                <TextBlock FontWeight="SemiBold" FontSize="14" Text="Copiar dados oficiais para o teste"/>
+                                <TextBlock Style="{StaticResource Descricao}" Text="Substitui a base de teste por uma cópia da oficial, para testar com dados reais sem risco."/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource LinhaConfig}" BorderThickness="0">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotaoPerigo}" Content="Zerar teste" Command="{Binding ZerarTesteCommand}"/>
+                            <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcAlerta}"/></Border>
+                            <StackPanel Margin="0,0,14,0">
+                                <TextBlock FontWeight="SemiBold" FontSize="14" Text="Zerar base de teste"/>
+                                <TextBlock Style="{StaticResource Descricao}" Text="Apaga todos os dados do ambiente de teste. A base oficial não é tocada."/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ Cálculos ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="Valores padrão dos cálculos"/>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,12" Text="Usados como sugestão; dá para mudar na hora de cada pagamento ou simulação."/>
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel Width="160" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="Multa por atraso (%)"/>
+                        <TextBox Text="{Binding MultaPct, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Multa por atraso"/>
+                    </StackPanel>
+                    <StackPanel Width="160" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="Juros ao dia (%)"/>
+                        <TextBox Text="{Binding JurosDiaPct, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Juros ao dia"/>
+                    </StackPanel>
+                    <StackPanel Width="160" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="IOF no câmbio (%)"/>
+                        <TextBox Text="{Binding IofPct, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IOF no câmbio"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource BotaoPrimario}" Content="Salvar" VerticalAlignment="Bottom" Command="{Binding SalvarPadroesCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ Cotações da bolsa ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="Cotações da bolsa (ações e FIIs)"/>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,12"
+                           Text="As cotações vêm da brapi.dev. Sem chave, só PETR4, VALE3, MGLU3 e ITUB4 funcionam. Crie uma conta gratuita no site, copie a chave em &quot;Chaves de API&quot; e cole aqui."/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding ChaveBrapi, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Chave da brapi.dev"/>
+                    <Button Grid.Column="1" Style="{StaticResource BotaoSecundario}" Content="Abrir brapi.dev" Margin="10,0,0,0" Command="{Binding AbrirBrapiCommand}"/>
+                    <Button Grid.Column="2" Style="{StaticResource BotaoPrimario}" Content="Salvar chave" Margin="10,0,0,0" Command="{Binding SalvarChaveBrapiCommand}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ Sincronização entre computadores ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <DockPanel>
+                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding SyncLigada}" Content="Ligada" VerticalAlignment="Center"
+                              Visibility="{Binding SyncDisponivel, Converter={StaticResource BoolVis}}"
+                              AutomationProperties.Name="Sincronização ligada"/>
+                    <TextBlock Style="{StaticResource TituloCartao}" Text="Sincronização entre computadores"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,12" TextWrapping="Wrap"
+                           Text="Para usar em mais de um computador (PC e notebook) com os mesmos dados, pelo OneDrive ou Dropbox. O programa trabalha sempre no banco do computador: ao fechar, manda uma cópia para a nuvem; ao abrir, traz o que o outro computador mandou. Use um computador de cada vez."/>
+
+                <Border Style="{StaticResource Caixa}" Padding="14,10" Visibility="{Binding SyncNoTeste, Converter={StaticResource BoolVis}}">
+                    <TextBlock Style="{StaticResource Descricao}" TextWrapping="Wrap"
+                               Text="No programa de teste a sincronização fica sempre desligada, para não misturar dados de teste com os reais."/>
+                </Border>
+
+                <StackPanel Visibility="{Binding SyncDisponivel, Converter={StaticResource BoolVis}}">
+                    <Border Style="{StaticResource LinhaConfig}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotaoSecundario}" Content="Abrir pasta" Command="{Binding AbrirPastaSyncCommand}"
+                                    Visibility="{Binding SyncAtiva, Converter={StaticResource BoolVis}}"/>
+                            <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcAtualizar}"/></Border>
+                            <StackPanel Margin="0,0,14,0">
+                                <TextBlock FontWeight="SemiBold" FontSize="14" Text="{Binding SyncServico}"/>
+                                <TextBlock Style="{StaticResource Descricao}" Text="{Binding SyncPasta}" TextWrapping="Wrap"
+                                           Visibility="{Binding SyncPasta, Converter={StaticResource NuloVis}}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <StackPanel Visibility="{Binding SyncAtiva, Converter={StaticResource BoolVis}}">
+                        <TextBlock FontWeight="SemiBold" FontSize="14" Margin="0,14,0,6" Text="Computadores que usam este banco"/>
+                        <ItemsControl ItemsSource="{Binding Computadores}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource LinhaConfig}" Padding="0,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource BotaoLink}" Content="Remover computador"
+                                                    Command="{Binding DataContext.RemoverComputadorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding Nome}"
+                                                    Visibility="{Binding PodeRemover, Converter={StaticResource BoolVis}}"/>
+                                            <infra:Icone Dados="{StaticResource IcBanco}" Width="16" Height="16" Foreground="{DynamicResource TextoSuave}" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding Texto}" FontSize="13.5" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ App do celular ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <DockPanel>
+                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding AppLigado}" Content="Ligado" VerticalAlignment="Center"
+                              AutomationProperties.Name="App do celular ligado"/>
+                    <TextBlock Style="{StaticResource TituloCartao}" Text="App do celular"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,12" TextWrapping="Wrap"
+                           Text="O app Controle Financeiro do celular grava cada lançamento numa pasta do Dropbox ou OneDrive. Ao abrir e ao fechar (ou em &quot;Sincronizar agora&quot;), o programa importa esses lançamentos e manda para o celular o resumo: saldos das contas, faturas dos cartões, contas a vencer e os lançamentos dos últimos 60 dias. O programa de Teste usa a pasta celular_teste e o Oficial a pasta celular."/>
+                <Border Style="{StaticResource LinhaConfig}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Abrir pasta" Margin="0,0,8,0" Command="{Binding AbrirPastaAppCommand}"/>
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Usar automática" Margin="0,0,8,0" Command="{Binding PastaAutomaticaAppCommand}"
+                                    Visibility="{Binding AppPastaManual, Converter={StaticResource BoolVis}}"/>
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Escolher pasta…" Command="{Binding EscolherPastaAppCommand}"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcPasta}"/></Border>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="{Binding AppServico}"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="{Binding AppPasta}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <DockPanel Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoPrimario}" Command="{Binding SincronizarAppCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <infra:Icone Dados="{StaticResource IcAtualizar}" Width="16" Height="16" Margin="0,0,8,0"/>
+                            <TextBlock Text="Sincronizar agora"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                               Text="{Binding AppStatus}"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ Atualização do programa ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="Atualização do programa"/>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,12" TextWrapping="Wrap"
+                           Text="Ao abrir, o programa procura uma versão nova no GitHub. Se tiver, pergunta se quer atualizar: faz o backup, fecha, instala e abre de novo sozinho. Seus dados não são alterados."/>
+                <Border Style="{StaticResource LinhaConfig}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Ver versões" Margin="0,0,8,0" Command="{Binding AbrirReleasesCommand}"/>
+                            <Button Style="{StaticResource BotaoPrimario}" Content="Procurar agora" Command="{Binding VerificarAtualizacaoCommand}"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcAtualizar}"/></Border>
+                        <TextBlock Style="{StaticResource Descricao}" Text="{Binding StatusAtualizacao}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ Dados e segurança ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="Dados e segurança"/>
+
+                <Border Style="{StaticResource LinhaConfig}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Abrir pasta" Margin="0,0,8,0" Command="{Binding AbrirPastaCommand}"/>
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Trocar pasta" Margin="0,0,8,0" Command="{Binding EscolherPastaCommand}"/>
+                            <Button Style="{StaticResource BotaoPrimario}" Content="Fazer backup agora" Command="{Binding FazerBackupCommand}"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcBaixar}"/></Border>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="Backup"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="{Binding UltimoBackup}"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="{Binding PastaBackup}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <CheckBox IsChecked="{Binding BackupAoFechar}" Content="Fazer backup ao fechar o programa" VerticalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource Descricao}" Text="· manter os últimos" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                                <TextBox Text="{Binding Manter, UpdateSourceTrigger=PropertyChanged}" Width="56" MinHeight="30" Height="30"
+                                         AutomationProperties.Name="Quantidade de backups guardados"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Style="{StaticResource LinhaConfig}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoSecundario}" Content="Restaurar…" Command="{Binding RestaurarCommand}"/>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcSubir}"/></Border>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="Restaurar backup"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="Volta os dados para um backup anterior. Antes, o estado atual é salvo automaticamente."/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Style="{StaticResource LinhaConfig}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Mês escolhido" Margin="0,0,8,0" Command="{Binding ExportarMesCommand}"/>
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Ano inteiro" Command="{Binding ExportarAnoCommand}"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcLista}"/></Border>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="Exportar lançamentos"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="Gera um arquivo CSV que abre direto no Excel."/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Style="{StaticResource LinhaConfig}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Ativar PIN" Command="{Binding AtivarPinCommand}"
+                                    Visibility="{Binding PinAtivo, Converter={StaticResource BoolVis}, ConverterParameter=inverter}"/>
+                            <Button Style="{StaticResource BotaoSecundario}" Content="Trocar PIN" Margin="0,0,8,0" Command="{Binding AtivarPinCommand}"
+                                    Visibility="{Binding PinAtivo, Converter={StaticResource BoolVis}}"/>
+                            <Button Style="{StaticResource BotaoPerigo}" Content="Remover PIN" Command="{Binding RemoverPinCommand}"
+                                    Visibility="{Binding PinAtivo, Converter={StaticResource BoolVis}}"/>
+                        </StackPanel>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcCadeado}"/></Border>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="PIN de acesso"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="Pede um PIN numérico ao abrir o programa. Opcional."/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource LinhaConfig}" BorderThickness="0">
+                    <DockPanel>
+                        <CheckBox DockPanel.Dock="Right" IsChecked="{Binding AvisosAoAbrir}" Content="Mostrar" VerticalAlignment="Center"/>
+                        <Border Style="{StaticResource IconeConfig}"><infra:Icone Dados="{StaticResource IcSino}"/></Border>
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="14" Text="Avisos ao abrir"/>
+                            <TextBlock Style="{StaticResource Descricao}" Text="Ao abrir o programa, mostra contas vencidas ou vencendo, faturas, aplicações vencendo e metas no fim do prazo."/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

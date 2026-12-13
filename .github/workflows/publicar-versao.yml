@@ -1,0 +1,105 @@
+# Gera o instalador do programa e publica a Release no GitHub, sozinho.
+#
+# Como funciona: a cada envio para a branch main, lê o <Version> do ControleFinanceiro.csproj.
+# Se ainda não existe a Release "vX.Y.Z", compila (versão Oficial), gera o instalador com o
+# Inno Setup e publica a Release com ele anexado e as novidades da seção "## vX.Y.Z" do
+# Novidades.md. Os computadores com o programa instalado oferecem a atualização ao abrir.
+#
+# Para lançar uma versão: suba o <Version> no .csproj, escreva a seção no Novidades.md e envie.
+# "Run workflow" (manual) só testa: gera o instalador e deixa para baixar, sem publicar.
+name: Publicar versão
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versão do programa
+        id: versao
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [xml]$p = Get-Content "ControleFinanceiro.csproj"
+          $v = $p.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1
+          if (-not $v) { throw "Não achei o <Version> no ControleFinanceiro.csproj" }
+          "versao=$v" >> $env:GITHUB_OUTPUT
+          gh release view "v$v" *> $null
+          $existe = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+          $gerar = (-not $existe) -or ("${{ github.event_name }}" -eq "workflow_dispatch")
+          "existe=$($existe.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "gerar=$($gerar.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if ($existe) { Write-Host "A Release v$v já existe. Para lançar outra, suba o <Version> no .csproj." }
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.versao.outputs.gerar == 'true'
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Instalar o Inno Setup
+        if: steps.versao.outputs.gerar == 'true'
+        run: choco install innosetup -y --no-progress
+
+      - name: Gerar o instalador (compila a versão Oficial)
+        if: steps.versao.outputs.gerar == 'true'
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName "Instalador\ControleFinanceiro.iss"
+          if ($LASTEXITCODE -ne 0) { throw "O Inno Setup não conseguiu gerar o instalador." }
+          Get-ChildItem Instalador\Saida
+
+      - name: Conferir a versão dentro do instalador
+        if: steps.versao.outputs.gerar == 'true'
+        shell: pwsh
+        run: |
+          $dll = Get-Item "Instalador\publicar\ControleFinanceiro.exe"
+          $v = $dll.VersionInfo.ProductVersion
+          Write-Host "Versão compilada: $v"
+          if (-not $v.StartsWith("${{ steps.versao.outputs.versao }}")) { throw "O programa compilado está na versão $v, não ${{ steps.versao.outputs.versao }}" }
+
+      - name: Guardar o instalador (teste manual)
+        if: steps.versao.outputs.gerar == 'true' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ steps.versao.outputs.versao }}
+          path: Instalador/Saida/*.exe
+
+      - name: Novidades desta versão
+        if: steps.versao.outputs.existe == 'false' && github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $v = "${{ steps.versao.outputs.versao }}"
+          $linhas = Get-Content "Novidades.md" -Encoding UTF8
+          $saida = @(); $dentro = $false
+          foreach ($l in $linhas) {
+            if ($l -match '^## v') { if ($dentro) { break }; $dentro = ($l.Trim() -eq "## v$v"); continue }
+            if ($dentro) {
+              if ($l.Trim() -eq '---') { break }
+              if ($l -match '^\*\*Tag:\*\*') { continue }
+              $saida += $l
+            }
+          }
+          if ($saida.Count -eq 0) { $saida = @("Versão $v do Controle Financeiro.") }
+          ($saida -join "`n").Trim() | Set-Content "notas.md" -Encoding UTF8
+          Get-Content notas.md
+
+      - name: Publicar a Release
+        if: steps.versao.outputs.existe == 'false' && github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.versao.outputs.versao }}"
+          $exe = (Get-ChildItem "Instalador\Saida\*.exe" | Select-Object -First 1).FullName
+          gh release create "v$v" "$exe" --title "v$v" --notes-file notas.md --target "${{ github.sha }}"

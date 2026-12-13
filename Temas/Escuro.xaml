@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Tema ESCURO. As chaves precisam ser as mesmas do Claro.xaml. -->
+    <SolidColorBrush x:Key="Fundo" Color="#0E1116"/>
+    <SolidColorBrush x:Key="Superficie" Color="#161A21"/>
+    <SolidColorBrush x:Key="Superficie2" Color="#1C2129"/>
+    <SolidColorBrush x:Key="Borda" Color="#272D38"/>
+    <SolidColorBrush x:Key="Texto" Color="#E8EBF0"/>
+    <SolidColorBrush x:Key="TextoSuave" Color="#9AA4B5"/>
+    <SolidColorBrush x:Key="NavAtivo" Color="#232A36"/>
+    <SolidColorBrush x:Key="NavHover" Color="#1D232D"/>
+    <SolidColorBrush x:Key="Destaque" Color="#6E9BFF"/>
+    <SolidColorBrush x:Key="DestaqueHover" Color="#86ADFF"/>
+    <SolidColorBrush x:Key="DestaqueTexto" Color="#0B1020"/>
+    <SolidColorBrush x:Key="DestaqueFundo" Color="#296E9BFF"/>
+    <SolidColorBrush x:Key="Positivo" Color="#3DCB8E"/>
+    <SolidColorBrush x:Key="PositivoFundo" Color="#243DCB8E"/>
+    <SolidColorBrush x:Key="Negativo" Color="#FF7A66"/>
+    <SolidColorBrush x:Key="NegativoFundo" Color="#24FF7A66"/>
+    <SolidColorBrush x:Key="Aviso" Color="#F5B33F"/>
+    <SolidColorBrush x:Key="AvisoFundo" Color="#29F5B33F"/>
+    <SolidColorBrush x:Key="Trilho" Color="#262C37"/>
+    <SolidColorBrush x:Key="Entrada" Color="#11151B"/>
+    <SolidColorBrush x:Key="LinhaHover" Color="#1A1F27"/>
+    <SolidColorBrush x:Key="BarraRolagem" Color="#39414F"/>
+    <SolidColorBrush x:Key="Roxo" Color="#B78CFF"/>
+</ResourceDictionary>

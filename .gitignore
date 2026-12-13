@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.db
+Instalador/publicar/
+Instalador/Saida/
+# pasta antiga do projeto e backups compactados
+ControleFinanceiro.Wpf/
+ControleFinanceiro.Wpf.sln
+*.zip

@@ -1,0 +1,40 @@
+<Window x:Class="ControleFinanceiro.Views.PinWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:ControleFinanceiro.Infra"
+        Title="Controle Financeiro" Icon="/Recursos/financeiro.ico" Width="380" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="{DynamicResource Fundo}" Foreground="{DynamicResource Texto}"
+        FontFamily="{StaticResource Fonte}">
+    <Border Style="{StaticResource Cartao}" Margin="16">
+        <StackPanel>
+            <infra:Icone Dados="{StaticResource IcCadeado}" Width="28" Height="28" HorizontalAlignment="Left"
+                         Foreground="{DynamicResource Destaque}" Margin="0,0,0,12"/>
+            <TextBlock x:Name="Titulo" Style="{StaticResource TituloCartao}" FontSize="18" Text="Digite seu PIN"/>
+            <TextBlock x:Name="Explicacao" Style="{StaticResource Descricao}" Margin="0,4,0,16"
+                       Text="O Controle Financeiro está protegido por PIN."/>
+
+            <TextBlock Style="{StaticResource Rotulo}" Text="PIN"/>
+            <PasswordBox x:Name="Pin1" Height="40" FontSize="18" Padding="10,0" VerticalContentAlignment="Center"
+                         Background="{DynamicResource Entrada}" Foreground="{DynamicResource Texto}"
+                         BorderBrush="{DynamicResource Borda}" CaretBrush="{DynamicResource Texto}"
+                         MaxLength="12" KeyDown="AoTeclar"/>
+
+            <StackPanel x:Name="PainelConfirmar" Visibility="Collapsed" Margin="0,12,0,0">
+                <TextBlock Style="{StaticResource Rotulo}" Text="Repita o PIN"/>
+                <PasswordBox x:Name="Pin2" Height="40" FontSize="18" Padding="10,0" VerticalContentAlignment="Center"
+                             Background="{DynamicResource Entrada}" Foreground="{DynamicResource Texto}"
+                             BorderBrush="{DynamicResource Borda}" CaretBrush="{DynamicResource Texto}"
+                             MaxLength="12" KeyDown="AoTeclar"/>
+            </StackPanel>
+
+            <TextBlock x:Name="Erro" Foreground="{DynamicResource Negativo}" FontSize="13" Margin="0,10,0,0"
+                       TextWrapping="Wrap" Visibility="Collapsed"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="Cancelar" Style="{StaticResource BotaoSecundario}" Margin="0,0,10,0" IsCancel="True" Click="Cancelar"/>
+                <Button x:Name="BotaoOk" Content="Entrar" Style="{StaticResource BotaoPrimario}" Click="Confirmar"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

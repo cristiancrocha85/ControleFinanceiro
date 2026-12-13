@@ -1,0 +1,141 @@
+<UserControl x:Class="ControleFinanceiro.Views.CambioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:ControleFinanceiro.Infra">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.3*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Cartao}" VerticalAlignment="Top" Padding="22">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="Simulador de compra e venda de moeda"/>
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Rotulo}" Text="Moeda"/>
+                        <ComboBox ItemsSource="{Binding Moedas}" SelectedItem="{Binding Moeda}" DisplayMemberPath="Texto" AutomationProperties.Name="Moeda"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="Operação"/>
+                        <ComboBox ItemsSource="{Binding Operacoes}" SelectedItem="{Binding Operacao}" DisplayMemberPath="Texto" AutomationProperties.Name="Operação"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="Cotação (R$ por unidade)"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding Cotacao, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cotação"/>
+                            <Button Grid.Column="1" Style="{StaticResource BotaoIcone}" Margin="8,0,0,0" Command="{Binding AtualizarCotacaoCommand}"
+                                    ToolTip="Buscar cotação na internet" AutomationProperties.Name="Atualizar cotação">
+                                <infra:Icone Dados="{StaticResource IcAtualizar}" Width="16" Height="16"/>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="2">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="IOF (%)"/>
+                        <TextBox Text="{Binding Iof, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IOF em porcentagem"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="Valor na moeda estrangeira"/>
+                        <TextBox infra:CampoDinheiro.Ativo="True" Text="{Binding ValorMoeda, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold" AutomationProperties.Name="Valor na moeda"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="2">
+                        <TextBlock Style="{StaticResource Rotulo}" Text="Outras taxas (R$)"/>
+                        <TextBox Text="{Binding Taxas, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Outras taxas"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="0,8,0,0" Text="{Binding StatusCotacao}"/>
+
+                <Border Style="{StaticResource Caixa}" Margin="0,14,0,0" Padding="16,10">
+                    <StackPanel>
+                        <DockPanel Margin="0,4">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Convertido}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Descricao}" FontSize="14" Text="Valor convertido"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,4">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding IofValor}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Descricao}" FontSize="14" Text="IOF"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,4">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding TaxasValor}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Descricao}" FontSize="14" Text="Outras taxas"/>
+                        </DockPanel>
+                        <Border BorderBrush="{DynamicResource Borda}" BorderThickness="0,1,0,0" Margin="0,6,0,0" Padding="0,8,0,2">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Total}" FontWeight="Bold" FontSize="17"/>
+                                <TextBlock FontWeight="SemiBold" FontSize="14" Text="{Binding RotuloTotal}"/>
+                            </DockPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="0,4,0,4" Text="{Binding CustoEfetivo}"
+                                   Visibility="{Binding CustoEfetivo, Converter={StaticResource NuloVis}}"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <Button Style="{StaticResource BotaoPrimario}" Command="{Binding SalvarCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <infra:Icone Dados="{StaticResource IcCheck}" Width="16" Height="16" Margin="0,0,8,0"/>
+                            <TextBlock Text="Salvar simulação"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Cartao}" VerticalAlignment="Top" Padding="22">
+            <StackPanel>
+                <TextBlock Style="{StaticResource TituloCartao}" Text="Simulações salvas"/>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,8,0,0" Visibility="{Binding SemHistorico, Converter={StaticResource BoolVis}}"
+                           Text="Nenhuma simulação salva ainda."/>
+                <ItemsControl ItemsSource="{Binding Historico}" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{DynamicResource Borda}" BorderThickness="0,0,0,1" Padding="0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Detalhe}" FontSize="12.5" Foreground="{DynamicResource TextoSuave}"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Total}" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0"/>
+                                    <Button Grid.Column="2" Style="{StaticResource BotaoLink}" VerticalAlignment="Center" CommandParameter="{Binding}"
+                                            ToolTip="Excluir" AutomationProperties.Name="Excluir simulação"
+                                            Command="{Binding DataContext.ExcluirCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                        <infra:Icone Dados="{StaticResource IcFechar}" Width="14" Height="14" Foreground="{DynamicResource TextoSuave}"/>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="0,14,0,0"
+                           Text="A cotação vem da internet quando há conexão. Sem internet, digite a cotação e o resto funciona normalmente."/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
