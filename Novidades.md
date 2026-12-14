@@ -5,6 +5,20 @@ A cada versão nova, acrescente a seção dela no topo, igual ao Campanha FC.
 
 ---
 
+## v2.5.0
+
+**Tag:** v2.5.0
+
+### Novidades
+- Skin na área de trabalho (Rainmeter): saldo total, saldo das contas, faturas dos cartões e próximos vencimentos, atualizando sozinha quando você lança algo.
+- Em Configurações › Skin na área de trabalho: ligar e desligar, tamanho, opacidade do fundo, fundo claro ou escuro, cor de destaque, o que mostrar e opção de esconder os valores.
+- A engrenagem da skin abre as Configurações do programa; duplo clique na skin abre o programa.
+
+### Ajustes
+- O programa abre uma vez só: abrir de novo traz a janela que já está aberta para a frente.
+
+---
+
 ## v2.4.0
 
 **Tag:** v2.4.0

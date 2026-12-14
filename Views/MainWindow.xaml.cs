@@ -95,6 +95,9 @@ namespace ControleFinanceiro.Views
             };
             Servicos.MonitorCelular.Iniciar();
 
+            // Skin do Rainmeter na área de trabalho (se estiver ligada neste computador)
+            try { Servicos.SkinServico.Iniciar(); } catch { }
+
             // Atualização pelo GitHub (só na versão Oficial)
             await vm.VerificarAtualizacaoAsync(silencioso: true);
         }

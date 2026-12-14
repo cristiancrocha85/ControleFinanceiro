@@ -15,7 +15,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <RootNamespace>ControleFinanceiro</RootNamespace>
-    <Version>2.4.0</Version>
+    <Version>2.5.0</Version>
     <Company>Controle Financeiro</Company>
     <Product>Controle Financeiro</Product>
     <Configurations>Teste;Oficial</Configurations>

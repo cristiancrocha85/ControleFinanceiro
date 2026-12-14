@@ -84,6 +84,72 @@
             </StackPanel>
         </Border>
 
+        <!-- ============ Skin na área de trabalho (Rainmeter) ============ -->
+        <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
+            <StackPanel>
+                <DockPanel>
+                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding SkinLigada}" Content="Ligada" VerticalAlignment="Center"
+                              AutomationProperties.Name="Skin na área de trabalho ligada"/>
+                    <TextBlock Style="{StaticResource TituloCartao}" Text="Skin na área de trabalho"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Descricao}" Margin="0,4,0,4" TextWrapping="Wrap"
+                           Text="Mostra na área de trabalho (pelo Rainmeter) o saldo total, o saldo das contas, as faturas dos cartões e as próximas contas a pagar. Atualiza sozinha quando você lança algo. A engrenagem da skin abre esta tela; duplo clique nela abre o programa."/>
+                <TextBlock Style="{StaticResource Descricao}" FontSize="12.5" Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding SkinStatus}"/>
+
+                <StackPanel Visibility="{Binding SkinLigada, Converter={StaticResource BoolVis}}">
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="60"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Tamanho" VerticalAlignment="Center" Foreground="{DynamicResource Texto}"/>
+                        <Slider Grid.Column="1" Minimum="70" Maximum="160" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                Value="{Binding SkinEscala, Delay=250}" AutomationProperties.Name="Tamanho da skin"/>
+                        <TextBlock Grid.Column="2" Text="{Binding SkinEscala, StringFormat={}{0}%}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextoSuave}"/>
+
+                        <TextBlock Grid.Row="1" Text="Opacidade do fundo" Margin="0,12,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Texto}"/>
+                        <Slider Grid.Row="1" Grid.Column="1" Margin="0,12,0,0" Minimum="30" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                VerticalAlignment="Center" Value="{Binding SkinOpacidade, Delay=250}" AutomationProperties.Name="Opacidade do fundo da skin"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Margin="0,12,0,0" Text="{Binding SkinOpacidade, StringFormat={}{0}%}" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource TextoSuave}"/>
+
+                        <TextBlock Grid.Row="2" Text="Fundo" Margin="0,14,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Texto}"/>
+                        <ListBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,14,0,0" Style="{StaticResource Segmentado}"
+                                 ItemsSource="{Binding TemasSkin}" SelectedItem="{Binding SkinTema}" AutomationProperties.Name="Fundo da skin"/>
+
+                        <TextBlock Grid.Row="3" Text="Cor de destaque" Margin="0,10,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Texto}"/>
+                        <ListBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Style="{StaticResource Segmentado}"
+                                 ItemsSource="{Binding CoresSkin}" SelectedItem="{Binding SkinCor}" AutomationProperties.Name="Cor de destaque da skin"/>
+                    </Grid>
+
+                    <TextBlock Text="Mostrar" Margin="0,16,0,6" FontWeight="SemiBold" Foreground="{DynamicResource Texto}"/>
+                    <WrapPanel>
+                        <CheckBox Content="Saldo das contas" IsChecked="{Binding SkinContas}" Margin="0,0,20,6"/>
+                        <CheckBox Content="Faturas dos cartões" IsChecked="{Binding SkinCartoes}" Margin="0,0,20,6"/>
+                        <CheckBox Content="Próximos vencimentos" IsChecked="{Binding SkinVencimentos}" Margin="0,0,20,6"/>
+                        <CheckBox Content="Esconder os valores" IsChecked="{Binding SkinOcultar}" Margin="0,0,20,6"
+                                  ToolTip="Mostra R$ ••••• no lugar dos valores, para ninguém ver na sua tela"/>
+                    </WrapPanel>
+
+                    <Button Style="{StaticResource BotaoSecundario}" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding AtualizarSkinCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <infra:Icone Dados="{StaticResource IcAtualizar}" Width="16" Height="16" Margin="0,0,8,0"/>
+                            <TextBlock Text="Atualizar a skin agora"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
         <!-- ============ Ambiente ============ -->
         <Border Style="{StaticResource Cartao}" Padding="22" Margin="0,16,0,0">
             <StackPanel>

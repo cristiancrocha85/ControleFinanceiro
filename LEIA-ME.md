@@ -44,6 +44,10 @@ Mesmo modelo do Campanha FC. O programa trabalha sempre no banco do computador. 
 - **Para lançar uma nova versão**, aumente o `<Version>` no `ControleFinanceiro.csproj` (por exemplo, de 2.0.0 para 2.1.0) antes de gerar. Ao instalar por cima, o Windows reconhece como atualização.
 - **Desinstalar não apaga os seus dados nem os backups.**
 
+## Skin na área de trabalho (Rainmeter)
+
+Em Configurações › Skin na área de trabalho. O programa escreve a skin em `Skins\ControleFinanceiro\Resumo.ini` (no Teste, `ControleFinanceiroTeste`) dentro da pasta de skins do Rainmeter e manda o Rainmeter recarregar sempre que algo muda no banco, quando você mexe nas opções e a cada 30 minutos (`Servicos/SkinServico.cs`). Com o programa fechado, a skin mostra os últimos valores. A engrenagem da skin abre o programa com `--skin`, que vai direto para Configurações; como o programa abre uma vez só, se ele já estiver aberto a janela existente é que vai para lá. As escolhas (tamanho, opacidade, fundo, cor, seções, esconder valores) ficam em `preferencias_*.txt`, por computador.
+
 ## Atualização automática (GitHub)
 
 A versão Oficial instalada procura uma versão nova ao abrir, na última **Release** do repositório `cristiancrocha85/ControleFinanceiro`. Se a versão da Release (a tag, por exemplo `v2.3.0`) for maior que a instalada, o programa pergunta se quer atualizar. Ao aceitar, ele baixa o instalador anexado, faz o backup e a sincronização normais, fecha, instala em silêncio e abre de novo. Também dá para procurar à mão em Configurações › Atualização do programa. A versão de Teste não se atualiza sozinha.

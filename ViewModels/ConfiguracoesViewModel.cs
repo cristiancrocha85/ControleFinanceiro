@@ -40,6 +40,13 @@ namespace ControleFinanceiro.ViewModels
             SincronizarAppCommand = new AsyncCommand(SincronizarAppAsync);
             EscolherPastaAppCommand = new RelayCommand(EscolherPastaApp);
             PastaAutomaticaAppCommand = new RelayCommand(() => { AppCelularServico.DefinirPasta(""); MonitorCelular.Iniciar(); AtualizarApp(); Mensagens.Aviso("Pasta automática"); });
+            AtualizarSkinCommand = new RelayCommand(() =>
+            {
+                try { SkinServico.AtualizarAgora(); Mensagens.Aviso("Skin atualizada"); }
+                catch (Exception ex) { Mensagens.Atencao(ex.Message, "Skin da área de trabalho"); }
+            });
+            CoresSkin = SkinServico.Cores.Select(c => new Opcao(c.Valor, c.Texto)).ToList();
+            TemasSkin = new List<Opcao> { new Opcao("escuro", "Escuro"), new Opcao("claro", "Claro") };
             VerificarAtualizacaoCommand = new AsyncCommand(() => Principal.VerificarAtualizacaoAsync(silencioso: false));
             AbrirReleasesCommand = new RelayCommand(AtualizacaoServico.AbrirPaginaReleases);
             AbrirPastaAppCommand = new RelayCommand(() =>
@@ -248,6 +255,57 @@ namespace ControleFinanceiro.ViewModels
                 AtualizarApp();
                 Mensagens.Atencao("Não foi possível sincronizar com a pasta do celular:\n\n" + ex.Message, "App do celular");
             }
+        }
+
+        // ---------------- skin do Rainmeter na área de trabalho
+        public bool SkinLigada
+        {
+            get => SkinServico.Ativa;
+            set
+            {
+                try
+                {
+                    if (value) { SkinServico.Ligar(); Mensagens.Aviso("Skin colocada na área de trabalho"); }
+                    else { SkinServico.Desligar(); Mensagens.Aviso("Skin retirada da área de trabalho"); }
+                }
+                catch (Exception ex)
+                {
+                    Mensagens.Atencao(ex.Message, "Skin da área de trabalho");
+                }
+                OnPropertyChanged(nameof(SkinLigada));
+                OnPropertyChanged(nameof(SkinStatus));
+            }
+        }
+        public string SkinStatus => SkinServico.ExeRainmeter is string exe
+            ? $"Rainmeter encontrado em {Path.GetDirectoryName(exe)}."
+            : "Rainmeter não encontrado neste computador. Instale pelo site rainmeter.net para usar a skin.";
+
+        public int SkinEscala { get => SkinServico.Escala; set { SkinServico.Escala = value; MudouSkin(); } }
+        public int SkinOpacidade { get => SkinServico.Opacidade; set { SkinServico.Opacidade = value; MudouSkin(); } }
+        public bool SkinContas { get => SkinServico.MostrarContas; set { SkinServico.MostrarContas = value; MudouSkin(); } }
+        public bool SkinCartoes { get => SkinServico.MostrarCartoes; set { SkinServico.MostrarCartoes = value; MudouSkin(); } }
+        public bool SkinVencimentos { get => SkinServico.MostrarVencimentos; set { SkinServico.MostrarVencimentos = value; MudouSkin(); } }
+        public bool SkinOcultar { get => SkinServico.OcultarValores; set { SkinServico.OcultarValores = value; MudouSkin(); } }
+        public List<Opcao> CoresSkin { get; }
+        public Opcao SkinCor
+        {
+            get => CoresSkin.FirstOrDefault(c => c.Valor == SkinServico.Cor) ?? CoresSkin[0];
+            set { if (value != null) { SkinServico.Cor = value.Valor; MudouSkin(); } }
+        }
+        public List<Opcao> TemasSkin { get; }
+        public Opcao SkinTema
+        {
+            get => TemasSkin.FirstOrDefault(c => c.Valor == SkinServico.TemaSkin) ?? TemasSkin[0];
+            set { if (value != null) { SkinServico.TemaSkin = value.Valor; MudouSkin(); } }
+        }
+        public RelayCommand AtualizarSkinCommand { get; }
+
+        private void MudouSkin()
+        {
+            foreach (var n in new[] { nameof(SkinEscala), nameof(SkinOpacidade), nameof(SkinContas), nameof(SkinCartoes),
+                                      nameof(SkinVencimentos), nameof(SkinOcultar), nameof(SkinCor), nameof(SkinTema) })
+                OnPropertyChanged(n);
+            SkinServico.AgendarAtualizacao();   // a skin na área de trabalho muda na hora
         }
 
         // ---------------- atualização do programa (GitHub)
